@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Tebak Angka - Seru!</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #f0f8ff;
+        padding: 50px;
+      }
+
+      .game-box {
+        background-color: white;
+        border-radius: 20px;
+        padding: 30px;
+        max-width: 500px;
+        margin: 0 auto;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        color: #4a90e2;
+        font-size: 2.5em;
+      }
+
+      .emoji {
+        font-size: 3em;
+      }
+
+      input {
+        padding: 10px;
+        font-size: 1.2em;
+        border: 2px solid #4a90e2;
+        border-radius: 10px;
+        margin: 10px;
+        width: 150px;
+        text-align: center;
+      }
+
+      button {
+        padding: 12px 30px;
+        font-size: 1.2em;
+        background-color: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        margin: 5px;
+      }
+
+      button:hover {
+        background-color: #357abd;
+      }
+
+      .pesan {
+        margin-top: 20px;
+        font-size: 1.3em;
+        font-weight: bold;
+      }
+
+      .riwayat {
+        margin-top: 20px;
+        color: #666;
+      }
+
+      #resetBtn {
+        background-color: #e74c3c;
+      }
+
+      #resetBtn:hover {
+        background-color: #c0392b;
+      }
+
+      label {
+        font-size: 1.2em;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-box">
+      <div class="emoji">🎯</div>
+      <h1>Tebak Angkaku!</h1>
+      <p>Aku sedang memikirkan angka dari <strong>1 sampai 100</strong></p>
+      <p>Ayo coba tebak! Kamu punya <strong>7 kesempatan</strong></p>
+
+      <form id="gameForm">
+        <label for="tebakan">Masukkan tebakanmu:</label><br />
+        <input type="number" id="tebakan" min="1" max="100" required />
+        <br />
+        <button type="submit">🎮 Coba Tebak!</button>
+      </form>
+
+      <button id="resetBtn">🔄 Main Lagi</button>
+
+      <div class="pesan" id="pesan"></div>
+      <div class="riwayat">
+        <p>Sisa kesempatan: <span id="kesempatan">7</span></p>
+        <p>Tebakan sebelumnya: <span id="riwayatTebakan">-</span></p>
+      </div>
+    </div>
+
+    <script>
+      // JavaScript untuk game logika
+      let angkaRahasia;
+      let kesempatan;
+
+      function mulaiGame() {
+        // Komputer memilih angka random 1-100
+        angkaRahasia = Math.floor(Math.random() * 100) + 1;
+        kesempatan = 7;
+
+        // Reset tampilan
+        document.getElementById("pesan").textContent = "";
+        document.getElementById("pesan").style.color = "#333";
+        document.getElementById("kesempatan").textContent = kesempatan;
+        document.getElementById("riwayatTebakan").textContent = "-";
+        document.getElementById("tebakan").value = "";
+        document.getElementById("tebakan").focus();
+
+        console.log("Angka rahasia: " + angkaRahasia); // Buat ngecek (boleh dihapus)
+      }
+
+      document.getElementById("gameForm").addEventListener("submit", function (event) {
+        event.preventDefault(); // Mencegah form refresh halaman
+
+        const inputTebakan = document.getElementById("tebakan");
+        const tebakan = parseInt(inputTebakan.value);
+
+        // Validasi input
+        if (tebakan < 1 || tebakan > 100) {
+          alert("Masukkan angka 1-100 ya!");
+          return;
+        }
+
+        // Kurangi kesempatan
+        kesempatan--;
+        document.getElementById("kesempatan").textContent = kesempatan;
+
+        // Update riwayat tebakan
+        const riwayatElement = document.getElementById("riwayatTebakan");
+        if (riwayatElement.textContent === "-") {
+          riwayatElement.textContent = tebakan;
+        } else {
+          riwayatElement.textContent += ", " + tebakan;
+        }
+
+        // Cek tebakan
+        const pesanElement = document.getElementById("pesan");
+
+        if (tebakan === angkaRahasia) {
+          pesanElement.textContent = "🎉 SELAMAT! Kamu benar! Angkaku memang " + angkaRahasia + "!";
+          pesanElement.style.color = "#27ae60";
+          document.getElementById("tebakan").disabled = true;
+        } else if (kesempatan === 0) {
+          pesanElement.textContent = "😢 Sayang sekali! Angkaku adalah " + angkaRahasia + ". Coba lagi ya!";
+          pesanElement.style.color = "#e74c3c";
+          document.getElementById("tebakan").disabled = true;
+        } else if (tebakan < angkaRahasia) {
+          pesanElement.textContent = "📈 Terlalu rendah! Coba angka yang lebih besar!";
+          pesanElement.style.color = "#f39c12";
+        } else {
+          pesanElement.textContent = "📉 Terlalu tinggi! Coba angka yang lebih kecil!";
+          pesanElement.style.color = "#f39c12";
+        }
+
+        // Bersihkan input
+        inputTebakan.value = "";
+        inputTebakan.focus();
+      });
+
+      // Tombol reset
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        document.getElementById("tebakan").disabled = false;
+        mulaiGame();
+      });
+
+      // Mulai game saat halaman dibuka
+      mulaiGame();
+    </script>
+  </body>
+</html>
